@@ -33,7 +33,7 @@ Pfeil nach oben aus der Favoritenleiste wählt eine Karte, OK blendet sie aus, l
 
 Der Launcher empfängt auf Port 7676. Alternativ geht auch JSON per POST: `{"title": "...", "message": "..."}`.
 
-**Absicherung:** Nur die Absender in `ALLOWED_SENDERS` (`NotifyServer.java`, aktuell die IP von Home Assistant) dürfen Nachrichten schicken; alle anderen Geräte bekommen `403`. Ändert sich die IP von Home Assistant, dort anpassen – am besten die IP im Router fest reservieren.
+**Absicherung:** Nur die Absender in `ALLOWED_SENDERS` (`NotifyServer.java`, aktuell die IP von Home Assistant) dürfen Nachrichten schicken; alle anderen Geräte bekommen `403`. Weitere Home-Assistant-Instanzen lassen sich ohne neuen Build freigeben: eine IP pro Zeile in `/sdcard/Android/data/ch.lumen.tvlauncher/files/allowed_senders.txt` (z. B. per ADB `echo 192.168.1.18 > …`). Die IP von Home Assistant am besten im Router fest reservieren.
 
 **Auch über anderen Apps einblenden** (z. B. während Netflix): Der Launcher braucht dafür die Berechtigung „Über anderen Apps einblenden“. Auf den meisten TVs gibt es dafür kein Menü, daher einmalig per ADB:
 ```

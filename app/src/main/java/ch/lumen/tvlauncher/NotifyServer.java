@@ -40,9 +40,12 @@ final class NotifyServer implements Runnable {
     static final int PORT = 7676;
     /**
      * Nur diese Absender dürfen Benachrichtigungen schicken (Home Assistant).
-     * Leer lassen = alle Geräte im Heimnetz erlaubt.
+     * Weitere Absender stehen zeilenweise in der Datei allowed_senders.txt im
+     * App-Ordner (Android/data/ch.lumen.tvlauncher/files/), die per ADB beschrieben wird.
      */
     static final String[] ALLOWED_SENDERS = {"192.168.1.54"};
+    static final String SENDERS_FILE = "allowed_senders.txt";
+    private static volatile java.io.File sendersFile;
 
     private static final Charset ISO = Charset.forName("ISO-8859-1");
     private static final Charset UTF8 = Charset.forName("UTF-8");
@@ -58,6 +61,29 @@ final class NotifyServer implements Runnable {
 
     private NotifyServer(Context c) {
         app = c.getApplicationContext();
+        try {
+            java.io.File dir = app.getExternalFilesDir(null);
+            if (dir != null) {
+                dir.mkdirs();
+                sendersFile = new java.io.File(dir, SENDERS_FILE);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Liest die per ADB eingetragenen Absender (eine IP pro Zeile, # = Kommentar). */
+    private static boolean inSendersFile(String ip) {
+        java.io.File f = sendersFile;
+        if (f == null || !f.isFile() || f.length() > 4096) return false;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                line = line.trim();
+                if (!line.isEmpty() && !line.startsWith("#") && line.equals(ip)) return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     static synchronized void start(Context c) {
@@ -119,11 +145,11 @@ final class NotifyServer implements Runnable {
     /** Erlaubt sind das Gerät selbst und die eingetragenen Absender. */
     static boolean isAllowed(InetAddress a) {
         if (a == null) return false;
-        if (a.isLoopbackAddress() || ALLOWED_SENDERS.length == 0) return true;
+        if (a.isLoopbackAddress()) return true;
         String ip = a.getHostAddress();
         if (ip.startsWith("::ffff:")) ip = ip.substring(7);   // IPv4 über IPv6-Socket
         for (String allowed : ALLOWED_SENDERS) if (allowed.equals(ip)) return true;
-        return false;
+        return inSendersFile(ip);
     }
 
     private static void respond(OutputStream out, int code, String text) throws IOException {
