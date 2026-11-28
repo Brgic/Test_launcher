@@ -135,8 +135,28 @@ final class AppRepo {
         return ai.loadIcon(pm).mutate();
     }
 
-    /** null = noch nie gespeichert. */
+    /**
+     * null = noch nie gespeichert. Liegt per ADB eine favorites.txt (ein Paketname pro Zeile)
+     * im App-Ordner, wird sie einmalig übernommen und danach in favorites.applied umbenannt.
+     */
     List<String> getFavoriteKeys() {
+        try {
+            java.io.File dir = ctx.getExternalFilesDir(null);
+            java.io.File f = dir == null ? null : new java.io.File(dir, "favorites.txt");
+            if (f != null && f.isFile() && f.length() < 8192) {
+                StringBuilder sb = new StringBuilder();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        line = line.trim();
+                        if (!line.isEmpty() && !line.startsWith("#")) sb.append(line).append('\n');
+                    }
+                }
+                sp.edit().putString(K_FAVS, sb.toString()).commit();
+                f.renameTo(new java.io.File(dir, "favorites.applied"));
+            }
+        } catch (Throwable ignored) {
+        }
         String s = sp.getString(K_FAVS, null);
         if (s == null) return null;
         List<String> out = new ArrayList<>();
