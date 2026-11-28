@@ -87,3 +87,20 @@ Ordner öffnen → *Build → Build App Bundle(s)/APK(s) → Build APK(s)*.
 - Zoomstärke: `FOCUS_SCALE` in `TileView.java`
 - Hintergrund-Vorlagen: `Wallpaper.java`
 - Entsättigung im dezenten Stil: `setSaturation` in `Images.java`
+
+
+## Assistant-Taste der Fernbedienung belegen
+
+Lumen bringt einen Bedienungshilfen-Dienst mit, der die Assistant-, Sprach- oder Suchtaste abfängt und
+damit eine Szene oder ein Skript in Home Assistant auslöst. Das Ziel steht als `"remote_key": "script.xyz"`
+in der Knopfliste, die Home Assistant schickt. Ohne `remote_key` bleibt die Taste unverändert.
+
+Aktivieren per ADB:
+
+```
+settings put secure enabled_accessibility_services ch.lumen.tvlauncher/.KeyService
+settings put secure accessibility_enabled 1
+```
+
+Hersteller-Tasten mit eigenem Code lassen sich in `remote_keys.txt` (eine Zahl pro Zeile) im App-Ordner
+ergänzen; die zuletzt gedrückten Codes stehen in `keylog.txt`.

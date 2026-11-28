@@ -30,4 +30,6 @@
     <string name="save">Speichern</string>
     <string name="original_name">Original</string>
     <string name="ha_unreachable">Home Assistant ist nicht erreichbar</string>
+    <string name="key_service_name">Lumen TV Tasten</string>
+    <string name="key_service_desc">Belegt die Assistant-Taste der Fernbedienung mit einer Home-Assistant-Aktion.</string>
 </resources>

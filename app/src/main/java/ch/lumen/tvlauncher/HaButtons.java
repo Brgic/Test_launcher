@@ -74,6 +74,19 @@ final class HaButtons {
         return out;
     }
 
+    /**
+     * Ziel für die Assistant-/Suchtaste der Fernbedienung ("remote_key" in der Knopfliste),
+     * null = Taste nicht belegt.
+     */
+    static String remoteKeyTarget(Context c) {
+        try {
+            String t = new JSONObject(sp(c).getString(P_JSON, "{}")).optString("remote_key", "");
+            return t.isEmpty() ? null : t;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Hintergrund-Thread. Löst die Szene bzw. das Skript über den Webhook aus. */
     static boolean trigger(Context c, Btn b) {
         HttpURLConnection con = null;

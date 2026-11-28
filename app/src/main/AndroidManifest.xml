@@ -73,6 +73,20 @@
                 android:value="Empfängt lokale Benachrichtigungen aus Home Assistant und zeigt sie auf dem TV an" />
         </service>
 
+        <!-- Belegt die Assistant-Taste der Fernbedienung (per ADB aktiviert) -->
+        <service
+            android:name=".KeyService"
+            android:exported="false"
+            android:label="@string/key_service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/key_service" />
+        </service>
+
         <!-- Exportiert, damit der Dienst auch per ADB gestartet werden kann:
              am broadcast -n ch.lumen.tvlauncher/.BootReceiver -->
         <receiver
