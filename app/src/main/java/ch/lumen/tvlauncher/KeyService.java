@@ -95,6 +95,31 @@ public final class KeyService extends AccessibilityService {
             }, "lumen-key").start();
             return;
         }
+        // Manche Hersteller (z. B. Philips bei der Netflix-Taste) reagieren selbst noch auf die Taste
+        // und holen danach den Startbildschirm nach vorne – darum kurz warten und notfalls nachstarten.
+        final String pkg = target;
+        android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                launch(pkg);
+            }
+        }, 150);
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!pkg.equals(foregroundPackage())) launch(pkg);
+            }
+        }, 1500);
+    }
+
+    private volatile String lastWindowPkg;
+
+    private String foregroundPackage() {
+        return lastWindowPkg;
+    }
+
+    private void launch(String target) {
         try {
             android.content.pm.PackageManager pm = getPackageManager();
             android.content.Intent i = null;
@@ -158,6 +183,10 @@ public final class KeyService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (event != null && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && event.getPackageName() != null) {
+            lastWindowPkg = event.getPackageName().toString();
+        }
     }
 
     @Override

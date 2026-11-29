@@ -10,8 +10,8 @@ android {
         applicationId 'ch.lumen.tvlauncher'
         minSdk 21
         targetSdk 35
-        versionCode 11
-        versionName '2.0'
+        versionCode 12
+        versionName '2.0.1'
     }
 
     // Fester Schlüssel: Updates lassen sich über die alte Version installieren,
