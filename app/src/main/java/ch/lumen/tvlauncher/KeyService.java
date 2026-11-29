@@ -95,22 +95,16 @@ public final class KeyService extends AccessibilityService {
             }, "lumen-key").start();
             return;
         }
-        // Manche Hersteller (z. B. Philips bei der Netflix-Taste) reagieren selbst noch auf die Taste
-        // und holen danach den Startbildschirm nach vorne – darum kurz warten und notfalls nachstarten.
+        // Philips holt bei der Netflix-Taste selbst noch den Startbildschirm nach vorne (ca. 0,1–0,3 s
+        // nach dem Druck). Darum erst danach genau einmal starten; ein zweiter Start würde bei Apps
+        // wie Kodi eine doppelte Instanz erzeugen.
         final String pkg = target;
-        android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-        h.postDelayed(new Runnable() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override
             public void run() {
                 launch(pkg);
             }
-        }, 150);
-        h.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (!pkg.equals(foregroundPackage())) launch(pkg);
-            }
-        }, 1500);
+        }, 700);
     }
 
     private volatile String lastWindowPkg;
