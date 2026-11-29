@@ -32,4 +32,7 @@
     <string name="ha_unreachable">Home Assistant ist nicht erreichbar</string>
     <string name="key_service_name">Lumen TV Tasten</string>
     <string name="key_service_desc">Belegt die Assistant-Taste der Fernbedienung mit einer Home-Assistant-Aktion.</string>
+    <string name="hide">Ausblenden</string>
+    <string name="hidden_toast">Ausgeblendet. Zurückholen: lange auf „Alle Apps“ drücken.</string>
+    <string name="show_hidden">Ausgeblendete wieder zeigen (%1$d)</string>
 </resources>

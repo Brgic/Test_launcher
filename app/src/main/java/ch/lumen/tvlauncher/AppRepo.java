@@ -23,6 +23,7 @@ final class AppRepo {
     private static final String K_FAVS = "favorites";
     private static final String K_STYLE = "tile_style";
     private static final String K_NAME = "name_";   // + Schlüssel der Kachel
+    private static final String K_HIDDEN = "hidden_apps";
 
     static final int STYLE_TEXT = 0;    // nur App-Name auf Glas (Standard)
     static final int STYLE_CALM = 1;    // Glas mit gedämpftem Icon
@@ -62,6 +63,48 @@ final class AppRepo {
         sp.edit().putInt(K_STYLE, style).apply();
     }
 
+    // ------------------------------------------------------------ Ausgeblendete Apps
+
+    /** Paketnamen der ausgeblendeten Kacheln. Eine hidden.txt per ADB wird einmalig übernommen. */
+    java.util.Set<String> getHidden() {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (String k : sp.getString(K_HIDDEN, "").split("\n")) if (!k.trim().isEmpty()) out.add(k.trim());
+        try {
+            java.io.File dir = ctx.getExternalFilesDir(null);
+            java.io.File f = dir == null ? null : new java.io.File(dir, "hidden.txt");
+            if (f != null && f.isFile() && f.length() < 8192) {
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        line = line.trim();
+                        if (!line.isEmpty() && !line.startsWith("#")) out.add(line);
+                    }
+                }
+                saveHidden(out);
+                f.renameTo(new java.io.File(dir, "hidden.applied"));
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    private void saveHidden(java.util.Set<String> set) {
+        StringBuilder sb = new StringBuilder();
+        for (String k : set) sb.append(k).append('\n');
+        sp.edit().putString(K_HIDDEN, sb.toString()).commit();
+    }
+
+    void setHidden(String key, boolean hidden) {
+        java.util.Set<String> set = getHidden();
+        if (hidden) set.add(key);
+        else set.remove(key);
+        saveHidden(set);
+    }
+
+    void clearHidden() {
+        sp.edit().remove(K_HIDDEN).commit();
+    }
+
     /** Hintergrund-Thread. Alle Apps alphabetisch, Einstellungen am Ende. */
     List<AppEntry> loadAll(Dims d) {
         int style = getStyle();
@@ -70,6 +113,8 @@ final class AppRepo {
         collect(pm, Intent.CATEGORY_LEANBACK_LAUNCHER, true, map, d, style);
         collect(pm, Intent.CATEGORY_LAUNCHER, false, map, d, style);
 
+        java.util.Set<String> hidden = getHidden();
+        for (String h : hidden) map.remove(h);
         List<AppEntry> apps = new ArrayList<>(map.values());
         for (AppEntry e : apps) applyCustomName(e);
         final Collator col = Collator.getInstance();

@@ -322,8 +322,18 @@ public final class MainActivity extends Activity
     public void onTileLongClick(TileView t) {
         if (moving != null) return;
         if (t.entry == allTile) {
-            menu(allTile.label, new String[]{getString(R.string.change_wallpaper), getString(R.string.rename)},
-                    new Runnable[]{this::openWallpaper, () -> renameDialog(allTile)});
+            final int nHidden = repo.getHidden().size();
+            if (nHidden > 0) {
+                menu(allTile.label, new String[]{getString(R.string.change_wallpaper), getString(R.string.rename),
+                                getString(R.string.show_hidden, nHidden)},
+                        new Runnable[]{this::openWallpaper, () -> renameDialog(allTile), () -> {
+                            repo.clearHidden();
+                            reload();
+                        }});
+            } else {
+                menu(allTile.label, new String[]{getString(R.string.change_wallpaper), getString(R.string.rename)},
+                        new Runnable[]{this::openWallpaper, () -> renameDialog(allTile)});
+            }
         } else {
             favMenu(t.entry);
         }
@@ -362,8 +372,20 @@ public final class MainActivity extends Activity
         a.add(() -> toggleFavorite(e));
         l.add(getString(R.string.rename));
         a.add(() -> renameDialog(e));
+        if (e.isApp()) {
+            l.add(getString(R.string.hide));
+            a.add(() -> hideApp(e));
+        }
         addAppActions(e, l, a);
         menu(e.label, l.toArray(new String[0]), a.toArray(new Runnable[0]));
+    }
+
+    /** Kachel ausblenden (App bleibt installiert). Zurück über langes Drücken auf „Alle Apps“. */
+    private void hideApp(AppEntry e) {
+        if (favs.remove(e)) repo.saveFavorites(favs);
+        repo.setHidden(e.key, true);
+        Toast.makeText(this, R.string.hidden_toast, Toast.LENGTH_LONG).show();
+        reload();
     }
 
     /** Kachel umbenennen; „Original“ stellt den Namen der App wieder her. */

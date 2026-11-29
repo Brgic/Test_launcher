@@ -108,3 +108,7 @@ ergänzen; die zuletzt gedrückten Codes stehen in `keylog.txt`.
 **Mehrere Tasten frei belegen:** `key_actions.txt` im App-Ordner, eine Zeile pro Taste im Format
 `Tastencode=Ziel`. Ziel ist ein Paketname (App öffnen, z. B. `1234=org.xbmc.kodi`) oder `scene.x` /
 `script.x` (Home Assistant über den Webhook der Knopfliste). Die Tastencodes stehen in `keylog.txt`.
+
+**Kacheln ausblenden:** Langer Druck auf eine App in „Alle Apps“ → „Ausblenden“. Die App bleibt installiert.
+Zurückholen: lange auf „Alle Apps“ drücken → „Ausgeblendete wieder zeigen“. Per ADB lassen sich Paketnamen in
+`hidden.txt` (eine Zeile pro App) im App-Ordner vorgeben; die Datei wird einmalig übernommen.
