@@ -23,6 +23,15 @@ public final class KeyService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) writeLog(e);
+        final String own = keyAction(e.getKeyCode());
+        if (own != null) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0
+                    && System.currentTimeMillis() - lastFire > 800) {
+                lastFire = System.currentTimeMillis();
+                runAction(own);
+            }
+            return true;
+        }
         if (!isRemoteKey(e.getKeyCode())) return false;
         final String target = HaButtons.remoteKeyTarget(this);
         if (target == null) return false;
@@ -41,6 +50,62 @@ public final class KeyService extends AccessibilityService {
             }, "lumen-key").start();
         }
         return true;   // Taste verbrauchen (Down und Up)
+    }
+
+    /**
+     * Eigene Belegung aus key_actions.txt im App-Ordner, eine Zeile pro Taste: "Tastencode=Ziel".
+     * Ziel ist ein Paketname (App öffnen) oder scene.x / script.x (Home Assistant per Webhook).
+     */
+    private String keyAction(int code) {
+        try {
+            File dir = getExternalFilesDir(null);
+            File f = dir == null ? null : new File(dir, "key_actions.txt");
+            if (f == null || !f.isFile() || f.length() > 4096) return null;
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                String l;
+                while ((l = r.readLine()) != null) {
+                    l = l.trim();
+                    int eq = l.indexOf('=');
+                    if (l.startsWith("#") || eq <= 0) continue;
+                    try {
+                        if (Integer.parseInt(l.substring(0, eq).trim()) == code) {
+                            String t = l.substring(eq + 1).trim();
+                            return t.isEmpty() ? null : t;
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private void runAction(String target) {
+        if (target.startsWith("scene.") || target.startsWith("script.")) {
+            String name = target;
+            for (HaButtons.Btn b : HaButtons.load(this)) if (b.id.equals(target)) name = b.name;
+            Toast.makeText(this, name, Toast.LENGTH_SHORT).show();
+            final HaButtons.Btn btn = new HaButtons.Btn(target, name);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    HaButtons.trigger(getApplicationContext(), btn);
+                }
+            }, "lumen-key").start();
+            return;
+        }
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            android.content.Intent i = null;
+            if (android.os.Build.VERSION.SDK_INT >= 21) i = pm.getLeanbackLaunchIntentForPackage(target);
+            if (i == null) i = pm.getLaunchIntentForPackage(target);
+            if (i == null) return;
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                    | android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            startActivity(i);
+        } catch (Throwable ignored) {
+        }
     }
 
     private boolean isRemoteKey(int code) {

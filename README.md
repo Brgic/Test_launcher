@@ -104,3 +104,7 @@ settings put secure accessibility_enabled 1
 
 Hersteller-Tasten mit eigenem Code lassen sich in `remote_keys.txt` (eine Zahl pro Zeile) im App-Ordner
 ergänzen; die zuletzt gedrückten Codes stehen in `keylog.txt`.
+
+**Mehrere Tasten frei belegen:** `key_actions.txt` im App-Ordner, eine Zeile pro Taste im Format
+`Tastencode=Ziel`. Ziel ist ein Paketname (App öffnen, z. B. `1234=org.xbmc.kodi`) oder `scene.x` /
+`script.x` (Home Assistant über den Webhook der Knopfliste). Die Tastencodes stehen in `keylog.txt`.
