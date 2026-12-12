@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
-            android:src="@mipmap/ic_launcher" />
+            android:src="@drawable/lumen_mark" />
 
         <TextView
             android:id="@+id/brand"

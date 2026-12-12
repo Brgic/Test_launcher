@@ -51,7 +51,9 @@ final class AppsPanel extends Overlay implements TileView.Host {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setClipChildren(false);
-        header.setPadding(d.side, 0, d.side, 0);
+        header.setClipToPadding(false);   // Fokusrand und Zoom der Pillen nicht abschneiden
+        int hv = Math.round(d.sh * 0.02f);
+        header.setPadding(d.side, hv, d.side, hv);
         header.addView(UiKit.text(c, c.getString(R.string.apps), d.sh * 0.05f, 0xFFFFFFFF, true));
         View spacer = new View(c);
         header.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));

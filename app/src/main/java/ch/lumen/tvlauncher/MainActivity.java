@@ -767,6 +767,25 @@ public final class MainActivity extends Activity
         v.requestFocus();
     }
 
+    /** Knopf, der horizontal am nächsten unter der Kachel liegt. */
+    private int nearestButton(View from) {
+        int[] a = new int[2];
+        from.getLocationOnScreen(a);
+        float cx = a[0] + from.getWidth() / 2f;
+        int best = 0;
+        float bestD = Float.MAX_VALUE;
+        for (int i = 0; i < btnRow.getChildCount(); i++) {
+            View b = btnRow.getChildAt(i);
+            b.getLocationOnScreen(a);
+            float dd = Math.abs(a[0] + b.getWidth() / 2f - cx);
+            if (dd < bestD) {
+                bestD = dd;
+                best = i;
+            }
+        }
+        return best;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent ev) {
         int k = ev.getKeyCode();
@@ -795,12 +814,24 @@ public final class MainActivity extends Activity
                     return super.dispatchKeyEvent(ev);
             }
         }
-        // Auf dem Startbildschirm: Pfeil nach unten öffnet die App-Liste
-        if (k == KeyEvent.KEYCODE_DPAD_DOWN && ev.getAction() == KeyEvent.ACTION_DOWN
-                && !apps.isOpen() && !wp.isOpen()) {
+        // Startbildschirm: Favoriten -> (Knöpfe) -> App-Liste
+        if (ev.getAction() == KeyEvent.ACTION_DOWN && !apps.isOpen() && !wp.isOpen()
+                && (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_UP)) {
             View f = getCurrentFocus();
-            if (f != null && f.getParent() == row) {
+            boolean inRow = f != null && f.getParent() == row;
+            boolean inBtns = f != null && f.getParent() == btnRow;
+            boolean hasBtns = btnRow.getVisibility() == View.VISIBLE && btnRow.getChildCount() > 0;
+            if (k == KeyEvent.KEYCODE_DPAD_DOWN && inRow) {
+                if (hasBtns) btnRow.getChildAt(nearestButton(f)).requestFocus();
+                else openApps();
+                return true;
+            }
+            if (k == KeyEvent.KEYCODE_DPAD_DOWN && inBtns) {
                 openApps();
+                return true;
+            }
+            if (k == KeyEvent.KEYCODE_DPAD_UP && inBtns) {
+                focusRow(focusKey, 0);
                 return true;
             }
         }
