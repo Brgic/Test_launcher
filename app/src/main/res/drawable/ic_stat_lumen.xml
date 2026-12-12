@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen Lichtspalt (Kleinversion) als Benachrichtigungssymbol -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="256" android:viewportHeight="256">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M72 28 L132 28 L132 228 L72 228 A44 44 0 0 1 28 184 L28 72 A44 44 0 0 1 72 28 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M164 28 L184 28 A44 44 0 0 1 228 72 L228 196 L209.02 196 Z"/>
+</vector>

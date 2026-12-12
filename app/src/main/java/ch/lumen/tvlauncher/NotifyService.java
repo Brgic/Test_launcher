@@ -69,7 +69,7 @@ public final class NotifyService extends Service {
         } else {
             b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
         }
-        return b.setSmallIcon(R.drawable.ic_launcher)
+        return b.setSmallIcon(R.drawable.ic_stat_lumen)
                 .setContentTitle("Lumen TV")
                 .setContentText("Empfängt Benachrichtigungen aus Home Assistant")
                 .setOngoing(true)
