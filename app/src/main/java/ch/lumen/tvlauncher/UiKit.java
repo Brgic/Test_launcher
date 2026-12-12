@@ -1,14 +1,18 @@
 package ch.lumen.tvlauncher;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.util.TypedValue;
 import android.widget.TextView;
 
-/** Kleine UI-Bausteine: Text und Pillen-Buttons im Apple-TV-Stil. */
+/** Kleine UI-Bausteine im ruhigen Lumen-Stil: dunkle Flächen, Fokus = heller mit weißem Rand. */
 final class UiKit {
+    static final int SURFACE = 0xE02A2E36;        // Kachel/Pille in Ruhe
+    static final int SURFACE_FOCUS = 0xFF3B404A;  // Kachel/Pille mit Fokus
+    static final int RING = 0xF2FFFFFF;           // weißer Fokusrand
+
     private UiKit() {}
 
     static TextView text(Context c, CharSequence s, float px, int color, boolean medium) {
@@ -20,29 +24,34 @@ final class UiKit {
         return t;
     }
 
-    /** Pille: halbtransparent, bei Fokus weiß mit schwarzer Schrift. */
-    static TextView pill(Context c, CharSequence s, Dims d) {
-        TextView t = text(c, s, d.sh * 0.022f, 0xFFFFFFFF, true);
-        float r = d.sh;
-        GradientDrawable on = new GradientDrawable();
-        on.setCornerRadius(r);
-        on.setColor(0xFFFFFFFF);
+    /** Hintergrund für Kacheln, Pillen und Karten; mit focusable=true inklusive Fokuszustand. */
+    static Drawable surface(Dims d, float radius, boolean focusable) {
         GradientDrawable off = new GradientDrawable();
-        off.setCornerRadius(r);
-        off.setColor(0x26FFFFFF);
+        off.setCornerRadius(radius);
+        off.setColor(SURFACE);
+        if (!focusable) return off;
+        GradientDrawable on = new GradientDrawable();
+        on.setCornerRadius(radius);
+        on.setColor(SURFACE_FOCUS);
+        on.setStroke(Math.max(2, Math.round(d.sh * 0.0032f)), RING);
         StateListDrawable bg = new StateListDrawable();
         bg.addState(new int[]{android.R.attr.state_focused}, on);
         bg.addState(new int[]{}, off);
-        t.setBackground(bg);
-        t.setTextColor(new ColorStateList(
-                new int[][]{{android.R.attr.state_focused}, {}},
-                new int[]{0xFF000000, 0xFFFFFFFF}));
-        int ph = Math.round(d.sh * 0.03f), pv = Math.round(d.sh * 0.012f);
+        return bg;
+    }
+
+    /** Pille: dunkle Fläche, bei Fokus heller mit weißem Rand. */
+    static TextView pill(Context c, CharSequence s, Dims d) {
+        TextView t = text(c, s, d.sh * 0.027f, 0xFFFFFFFF, false);
+        t.setBackground(surface(d, d.sh, true));
+        t.setGravity(android.view.Gravity.CENTER);
+        int ph = Math.round(d.sh * 0.04f), pv = Math.round(d.sh * 0.016f);
         t.setPadding(ph, pv, ph, pv);
+        t.setMinWidth(Math.round(d.sh * 0.19f));
         t.setFocusable(true);
         t.setClickable(true);
         t.setOnFocusChangeListener((v, f) ->
-                v.animate().scaleX(f ? 1.08f : 1f).scaleY(f ? 1.08f : 1f).setDuration(160).start());
+                v.animate().scaleX(f ? 1.05f : 1f).scaleY(f ? 1.05f : 1f).setDuration(160).start());
         return t;
     }
 }

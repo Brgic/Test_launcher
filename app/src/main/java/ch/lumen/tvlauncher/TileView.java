@@ -5,11 +5,8 @@ import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.content.res.ColorStateList;
 import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -21,8 +18,8 @@ import android.view.animation.DecelerateInterpolator;
 
 /**
  * Kachel: zoomt mit Schatten bei Fokus.
- * Mit Bild: Name erscheint darunter. Ohne Bild (Stil „Nur Text“): Name auf Glas,
- * bei Fokus weiss mit dunkler Schrift.
+ * Mit Bild: Name erscheint darunter. Ohne Bild (Stil „Nur Text“): Name auf dunkler Fläche,
+ * bei Fokus heller mit weißem Rand.
  */
 @SuppressLint("ViewConstructor")
 final class TileView extends FrameLayout {
@@ -34,6 +31,7 @@ final class TileView extends FrameLayout {
     }
 
     private static final float FOCUS_SCALE = 1.1f;
+    private static final float TEXT_FOCUS_SCALE = 1.05f;
     private static final DecelerateInterpolator EASE = new DecelerateInterpolator(2f);
 
     final AppEntry entry;
@@ -97,27 +95,14 @@ final class TileView extends FrameLayout {
         t.setGravity(Gravity.CENTER);
         t.setMaxLines(2);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, d.tileH * (e.label.length() > 14 ? 0.15f : 0.18f));
+        t.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, d.tileH * (e.label.length() > 14 ? 0.16f : 0.2f));
         t.setLineSpacing(0, 1.05f);
+        t.setTextColor(0xFFFFFFFF);
         int pad = Math.round(d.tileH * 0.1f);
         t.setPadding(pad, 0, pad, 0);
-
-        GradientDrawable off = new GradientDrawable();
-        off.setCornerRadius(d.radius);
-        off.setColor(0x66000000);   // dunkles Glas: weisse Schrift auf jedem Hintergrund lesbar
-        off.setStroke(Math.max(1, Math.round(d.tileH * 0.008f)), 0x33FFFFFF);
-        GradientDrawable on = new GradientDrawable();
-        on.setCornerRadius(d.radius);
-        on.setColor(0xFFFFFFFF);
-        StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[]{android.R.attr.state_focused}, on);
-        bg.addState(new int[]{}, off);
-        t.setBackground(bg);
-        t.setTextColor(new ColorStateList(
-                new int[][]{{android.R.attr.state_focused}, {}},
-                new int[]{0xFF000000, 0xFFFFFFFF}));
-        t.setDuplicateParentStateEnabled(true);   // Fokus der Kachel färbt Hintergrund und Schrift
+        t.setBackground(UiKit.surface(d, d.radius * 1.1f, true));
+        t.setDuplicateParentStateEnabled(true);   // Fokus der Kachel färbt den Hintergrund
         return t;
     }
 
@@ -129,10 +114,10 @@ final class TileView extends FrameLayout {
     @Override
     protected void onFocusChanged(boolean focused, int direction, Rect previous) {
         super.onFocusChanged(focused, direction, previous);
-        float s = focused ? FOCUS_SCALE : 1f;
+        float s = focused ? (textOnly ? TEXT_FOCUS_SCALE : FOCUS_SCALE) : 1f;
         card.animate()
                 .scaleX(s).scaleY(s)
-                .translationZ(focused ? tileH * 0.12f : 0f)
+                .translationZ(focused ? tileH * (textOnly ? 0.06f : 0.12f) : 0f)
                 .setDuration(focused ? 200 : 150)
                 .setInterpolator(EASE)
                 .start();
@@ -143,16 +128,16 @@ final class TileView extends FrameLayout {
                 .setInterpolator(EASE)
                 .start();
         if (textOnly) {
-            // gewählte Kachel: fette, schwarze Schrift
-            ((TextView) card).setTypeface(Typeface.create(focused ? "sans-serif" : "sans-serif-medium",
-                    focused ? Typeface.BOLD : Typeface.NORMAL));
+            // gewählte Kachel: etwas kräftigere Schrift
+            ((TextView) card).setTypeface(Typeface.create(focused ? "sans-serif-medium" : "sans-serif",
+                    Typeface.NORMAL));
         }
         if (focused) host.onTileFocused(this);
     }
 
     void pulse() {
         card.animate().scaleX(1.03f).scaleY(1.03f).setDuration(90).withEndAction(() -> {
-            float s = isFocused() ? FOCUS_SCALE : 1f;
+            float s = isFocused() ? (textOnly ? TEXT_FOCUS_SCALE : FOCUS_SCALE) : 1f;
             card.animate().scaleX(s).scaleY(s).setDuration(160).start();
         }).start();
     }

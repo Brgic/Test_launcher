@@ -23,13 +23,45 @@
         android:importantForAccessibility="no"
         android:scaleType="centerCrop" />
 
+    <!-- Abdunklung des Hintergrunds (bei eigenen Fotos kräftiger) -->
+    <View
+        android:id="@+id/dim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#A6000000" />
+
     <View
         android:id="@+id/scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/home_scrim" />
 
-    <!-- Uhr + Datum -->
+    <!-- Kopfzeile: Logo + Name -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:id="@+id/brand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#FFFFFFFF" />
+    </LinearLayout>
+
+    <!-- Uhr -->
     <LinearLayout
         android:id="@+id/clockBox"
         android:layout_width="wrap_content"
@@ -45,21 +77,18 @@
             android:fontFamily="sans-serif-light"
             android:format12Hour="HH:mm"
             android:format24Hour="HH:mm"
-            android:shadowColor="#66000000"
-            android:shadowRadius="12"
-            android:textColor="#FFFFFFFF" />
-
-        <TextClock
-            android:id="@+id/date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
-            android:format12Hour="EEEE, d. MMMM"
-            android:format24Hour="EEEE, d. MMMM"
-            android:shadowColor="#66000000"
-            android:shadowRadius="10"
-            android:textColor="#B3FFFFFF" />
+            android:textColor="#F2FFFFFF" />
     </LinearLayout>
+
+    <!-- Überschrift der Favoritenleiste -->
+    <TextView
+        android:id="@+id/favLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:fontFamily="sans-serif"
+        android:text="@string/favorites"
+        android:textColor="#94FFFFFF" />
 
     <!-- Benachrichtigungen aus Home Assistant -->
     <LinearLayout
@@ -76,7 +105,7 @@
         android:id="@+id/hscroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+        android:layout_gravity="top"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:focusable="false"

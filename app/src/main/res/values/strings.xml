@@ -35,4 +35,5 @@
     <string name="hide">Ausblenden</string>
     <string name="hidden_toast">Ausgeblendet. Zurückholen: lange auf „Alle Apps“ drücken.</string>
     <string name="show_hidden">Ausgeblendete wieder zeigen (%1$d)</string>
+    <string name="favorites">Favoriten</string>
 </resources>

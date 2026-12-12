@@ -53,6 +53,7 @@ public final class MainActivity extends Activity
     private TvHScrollView hscroll;
     private LinearLayout btnRow;   // Knöpfe für Home-Assistant-Szenen
     private ImageView wpA, wpB;
+    private View dim;
     private boolean aFront = true;
     private AppsPanel apps;
     private WallpaperPanel wp;
@@ -93,29 +94,56 @@ public final class MainActivity extends Activity
         row = findViewById(R.id.row);
         hscroll = findViewById(R.id.hscroll);
         notifBox = findViewById(R.id.notifBox);
-        FrameLayout.LayoutParams np = (FrameLayout.LayoutParams) notifBox.getLayoutParams();
-        np.topMargin = Math.round(d.sh * 0.06f);
-        np.leftMargin = d.side;
+        dim = findViewById(R.id.dim);
+
+        // Kopfzeile: Lichtspalt-Logo + „Lumen TV“
+        View header = findViewById(R.id.header);
+        FrameLayout.LayoutParams hdp = (FrameLayout.LayoutParams) header.getLayoutParams();
+        hdp.topMargin = Math.round(d.sh * 0.085f);
+        hdp.leftMargin = d.side;
+        ImageView logo = findViewById(R.id.logo);
+        int ls = Math.round(d.sh * 0.044f);
+        LinearLayout.LayoutParams llp = (LinearLayout.LayoutParams) logo.getLayoutParams();
+        llp.width = ls;
+        llp.height = ls;
+        llp.rightMargin = Math.round(d.sh * 0.013f);
+        TextView brand = findViewById(R.id.brand);
+        brand.setTextSize(TypedValue.COMPLEX_UNIT_PX, d.sh * 0.027f);
+        android.text.SpannableString bs = new android.text.SpannableString("Lumen TV");
+        bs.setSpan(new android.text.style.ForegroundColorSpan(0x99FFFFFF), 5, 8, 0);
+        bs.setSpan(new android.text.style.TypefaceSpan("sans-serif-light"), 5, 8, 0);
+        brand.setText(bs);
 
         View clockBox = findViewById(R.id.clockBox);
         FrameLayout.LayoutParams cp = (FrameLayout.LayoutParams) clockBox.getLayoutParams();
-        cp.topMargin = Math.round(d.sh * 0.06f);
+        cp.topMargin = Math.round(d.sh * 0.075f);
         cp.rightMargin = d.side;
-        ((TextView) findViewById(R.id.clock)).setTextSize(TypedValue.COMPLEX_UNIT_PX, d.sh * 0.075f);
-        ((TextView) findViewById(R.id.date)).setTextSize(TypedValue.COMPLEX_UNIT_PX, d.sh * 0.024f);
+        ((TextView) findViewById(R.id.clock)).setTextSize(TypedValue.COMPLEX_UNIT_PX, d.sh * 0.043f);
 
+        // Benachrichtigungen unter der Kopfzeile
+        FrameLayout.LayoutParams np = (FrameLayout.LayoutParams) notifBox.getLayoutParams();
+        np.topMargin = Math.round(d.sh * 0.185f);
+        np.leftMargin = d.side;
+
+        // „Favoriten“ + Leiste in der Bildmitte
+        TextView favLabel = findViewById(R.id.favLabel);
+        favLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, d.sh * 0.028f);
+        FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) favLabel.getLayoutParams();
+        flp.leftMargin = d.side;
+        flp.topMargin = Math.round(d.sh * 0.462f);
+        int padTop = Math.round(d.tileH * 0.2f);
         FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) hscroll.getLayoutParams();
-        hp.bottomMargin = Math.round(d.sh * 0.06f);
-        row.setPadding(d.side, Math.round(d.tileH * 0.2f), d.side, Math.round(d.tileH * 0.5f));
+        hp.topMargin = Math.round(d.sh * 0.518f) - padTop;
+        row.setPadding(d.side, padTop, d.side, Math.round(d.tileH * 0.3f));
 
-        // Knopfreihe direkt über der Favoritenleiste
+        // Knöpfe für Home-Assistant-Szenen unter der Favoritenleiste
         btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setClipChildren(false);
         btnRow.setClipToPadding(false);
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.START);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START);
         bp.leftMargin = d.side;
-        bp.bottomMargin = Math.round(d.sh * 0.06f + d.tileH * 1.75f);
+        bp.topMargin = Math.round(d.sh * 0.518f + d.tileH + d.sh * 0.085f);
         root.addView(btnRow, bp);
 
         allTile = new AppEntry(AppEntry.ALL_KEY, getString(R.string.all_apps), null, false);
@@ -265,6 +293,8 @@ public final class MainActivity extends Activity
                 }).start();
                 apps.setBackdrop(tiny);
                 wp.setBackdrop(tiny);
+                // eigenes Foto deutlich abdunkeln, eingebaute Verläufe nur leicht
+                dim.animate().alpha(Wallpaper.isCustom(this) ? 1f : 0.15f).setDuration(500).start();
             });
         });
     }
@@ -602,7 +632,7 @@ public final class MainActivity extends Activity
                         new Runnable[]{NotificationCenter::clear});
                 return true;
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(NotifCard.width(d),
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             if (notifBox.getChildCount() > 0) lp.topMargin = gap;
             notifBox.addView(card, lp);
@@ -656,7 +686,7 @@ public final class MainActivity extends Activity
         View f = getCurrentFocus();
         boolean hadFocus = f != null && f.getParent() == btnRow;
         btnRow.removeAllViews();
-        int gap = Math.round(d.sh * 0.015f);
+        int gap = Math.round(d.sh * 0.019f);
         for (final HaButtons.Btn b : HaButtons.load(this)) {
             final TextView pill = UiKit.pill(this, b.name, d);
             pill.setOnClickListener(v -> pressButton(pill, b));

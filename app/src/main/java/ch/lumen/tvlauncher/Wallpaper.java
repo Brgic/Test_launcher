@@ -19,7 +19,8 @@ import java.io.InputStream;
 
 /** Hintergrund: eingebaute Farbverläufe oder ein eigenes Bild (wird verkleinert lokal gespeichert). */
 final class Wallpaper {
-    static final String[] NAMES = {"Mitternacht", "Polarlicht", "Dämmerung", "Glut", "Wald", "Graphit", "Schwarz"};
+    static final String[] NAMES = {"Mitternacht", "Polarlicht", "Dämmerung", "Glut", "Wald", "Graphit", "Schwarz", "Lumen"};
+    static final int DEFAULT = 7;   // ruhiges Anthrazit mit warmem Licht oben rechts
 
     // Grundfarbe, Farbfleck 1, Farbfleck 2
     private static final int[][] COLORS = {
@@ -30,6 +31,7 @@ final class Wallpaper {
             {0xFF030705, 0xFF1C4528, 0xFF0D2830},
             {0xFF101012, 0xFF2A2A2E, 0xFF17171A},
             {0xFF000000, 0xFF000000, 0xFF000000},
+            {0xFF0D0E11, 0xFF2B2520, 0xFF15161A},
     };
     // x1, y1, Radius1, x2, y2, Radius2 (relativ zur Breite)
     private static final float[][] SPOTS = {
@@ -40,6 +42,7 @@ final class Wallpaper {
             {0.30f, 0.00f, 0.85f, 0.95f, 0.95f, 0.70f},
             {0.50f, 0.00f, 0.90f, 0.50f, 1.10f, 0.80f},
             {0.50f, 0.50f, 0.10f, 0.50f, 0.50f, 0.10f},
+            {0.80f, 0.12f, 0.75f, 0.15f, 0.30f, 0.60f},
     };
 
     private static final String K_WP = "wallpaper";
@@ -74,11 +77,11 @@ final class Wallpaper {
 
     /** Hintergrund-Thread. */
     static Bitmap load(Context c, int w, int h) {
-        String v = sp(c).getString(K_WP, "0");
+        String v = sp(c).getString(K_WP, String.valueOf(DEFAULT));
         if (CUSTOM.equals(v)) {
             Bitmap b = BitmapFactory.decodeFile(file(c).getAbsolutePath());
             if (b != null) return b;
-            v = "0";
+            v = String.valueOf(DEFAULT);
         }
         int i;
         try {
@@ -87,6 +90,11 @@ final class Wallpaper {
             i = 0;
         }
         return preset(i, w / 2, h / 2);   // Verläufe dürfen weich hochskaliert werden
+    }
+
+    /** Eigenes Foto gewählt? Dann wird es auf dem Startbildschirm stärker abgedunkelt. */
+    static boolean isCustom(Context c) {
+        return CUSTOM.equals(sp(c).getString(K_WP, ""));
     }
 
     static void setPreset(Context c, int i) {
