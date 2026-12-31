@@ -231,3 +231,7 @@ Das Bild wird auf Bildschirmgrösse zugeschnitten, abgedunkelt und im Launcher g
 - Unschärfe ohne teure Filter: Das Bild wird winzig verkleinert und weich wieder hochskaliert.
 
 </details>
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE).
