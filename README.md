@@ -1,114 +1,233 @@
-# Lumen TV – Android-TV-Launcher im Apple-TV-Look
+<p align="center">
+  <img src="docs/banner.png" alt="Lumen TV" width="820">
+</p>
 
-Schlank (keine Bibliotheken, nur Android-Framework, APK ca. 50 KB) und auf flüssige Bewegung getrimmt.
+<p align="center">
+  <a href="https://github.com/Brgic/Test_launcher/releases/latest/download/LumenTV.apk"><b>⬇️ Neueste APK herunterladen</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Brgic/Test_launcher/releases">Alle Versionen</a>
+  &nbsp;·&nbsp;
+  <a href="#-schnellstart">Schnellstart</a>
+  &nbsp;·&nbsp;
+  <a href="#-home-assistant">Home Assistant</a>
+</p>
 
-## Was er kann
-- **Ruhiger Startbildschirm:** dein Hintergrund, Uhr mit Datum oben rechts und unten eine einzige Leiste mit deinen Favoriten
-- **Alle Apps** als letzte Kachel der Leiste (oder Pfeil nach unten): separate Liste mit Milchglas-Effekt
-- **Kachelstil:** „Nur Text“ (App-Name auf Glas, bei Fokus weiss; Standard), „Dezent“ (Glaskacheln mit gedämpften Icons) oder „Farbig“ (offizielle TV-Banner). Umschalten oben in der App-Liste
-- **Hintergrund:** 7 Farbverlauf-Vorlagen oder eigene Bilder vom Gerät. Öffnen über „Hintergrund“ in der App-Liste oder lange OK auf „Alle Apps“
-- **Lange OK** (oder Menü-Taste) auf einer Favoriten-Kachel: Verschieben, Aus Favoriten entfernen, Umbenennen, App-Info, Deinstallieren
-- **Lange OK** in der App-Liste: Zu Favoriten hinzufügen/entfernen, Umbenennen, App-Info, Deinstallieren
-- **Umbenennen:** jede Kachel (auch „Einstellungen“ und „Alle Apps“) bekommt einen eigenen Namen; „Original“ stellt den App-Namen wieder her
-- Neu installierte oder entfernte Apps erscheinen bzw. verschwinden automatisch
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/github/v/release/Brgic/Test_launcher?label=Version&color=f5a623">
+  <img alt="Android" src="https://img.shields.io/badge/Android-5.0%2B-3b404a">
+  <img alt="Bibliotheken" src="https://img.shields.io/badge/Bibliotheken-keine-3b404a">
+</p>
 
-## Benachrichtigungen aus Home Assistant
-Oben links erscheinen Nachrichten aus Home Assistant als Glaskarten (max. 4, nach 6 Stunden automatisch weg).
-Pfeil nach oben aus der Favoritenleiste wählt eine Karte, OK blendet sie aus, lange OK → „Alle löschen“.
+Ein schlanker Launcher für Android TV und Google TV im Stil von Apple TV: dein Hintergrund, die Uhr und
+eine einzige Leiste mit deinen Favoriten – ohne Werbung, ohne Empfehlungen, ohne Tracking.
+Gebaut nur mit dem Android-Framework, deshalb ist die APK rund 110 KB gross und läuft auch auf
+schwachen Fernsehern flüssig.
 
-**Einrichten (einmalig):**
-1. Die IP des TVs steht in der App-Liste unter „Home Assistant“ (dort gibt es auch „Test senden“).
-2. Home Assistant → Einstellungen → Geräte & Dienste → Integration hinzufügen → **Notifications for Android TV / Fire TV** → IP eingeben.
-3. In Automationen die neue Aktion `notify.<name>` nutzen, z. B.:
-   ```yaml
-   action: notify.lumen_tv
-   data:
-     title: Haustür
-     message: Es hat geklingelt
-     data:
-       image:
-         url: http://homeassistant.local:8123/api/camera_proxy/camera.haustuer
+<p align="center">
+  <img src="docs/startbildschirm.png" alt="Aufbau des Startbildschirms" width="860"><br>
+  <sub>Aufbau des Startbildschirms (Darstellung): Nachricht aus Home Assistant, Favoritenleiste, Knöpfe für Szenen</sub>
+</p>
+
+---
+
+## ✨ Funktionen
+
+| | |
+|---|---|
+| 🏠 **Ruhiger Startbildschirm** | Hintergrund, Uhr oben rechts, darunter eine Leiste mit deinen Favoriten. „Alle Apps“ ist immer die letzte Kachel. |
+| 🎨 **Drei Kachelstile** | **Nur Text** (Standard) · **Dezent** mit gedämpften Icons · **Farbig** mit den offiziellen TV-Bannern. |
+| 🖼️ **Hintergründe** | 8 Vorlagen (Farbverläufe und Schwarz) oder eigene Bilder vom Gerät. Eigene Bilder werden abgedunkelt, damit die Schrift lesbar bleibt. |
+| 🔔 **Nachrichten aus Home Assistant** | Karten oben links, auch über Netflix & Co., mit Bild (z. B. Kamera-Schnappschuss). |
+| 🔘 **Knöpfe für Szenen und Skripte** | Was in Home Assistant das Label „Lumen TV“ trägt, erscheint als Knopf unter den Favoriten. |
+| 🎛️ **Fernbedienungstasten belegen** | Assistant-, Netflix- oder Herstellertasten öffnen eine App oder starten ein Skript. |
+| ✏️ **Alles anpassbar** | Kacheln verschieben, umbenennen, ausblenden. Neue Apps erscheinen von selbst. |
+| ⚡ **Flüssig** | Kacheln werden vorgerendert, Animationen laufen auf der GPU. |
+
+---
+
+## 🚀 Schnellstart
+
+1. **APK holen:** [LumenTV.apk](https://github.com/Brgic/Test_launcher/releases/latest/download/LumenTV.apk) herunterladen.
+2. **Auf den TV bringen:**
+   ```bash
+   adb connect <TV-IP>
+   adb install -r LumenTV.apk
    ```
-   Das Bild (z. B. Kamera-Schnappschuss) wird in der Karte angezeigt.
+   Ohne PC geht es auch mit „Send Files to TV“ und einem Dateimanager.
+3. **Als Startbildschirm setzen:**
+   - *Klassisches Android TV:* Home-Taste → „Lumen TV“ → „Immer“.
+   - *Google TV* (Chromecast, neuere Sony/TCL): Google lässt keine Auswahl zu, siehe [Google TV](#-google-tv).
+4. **Fertig.** Favoriten mit langem OK in „Alle Apps“ hinzufügen.
 
-Der Launcher empfängt auf Port 7676. Alternativ geht auch JSON per POST: `{"title": "...", "message": "..."}`.
+---
 
-**Absicherung:** Nur die Absender in `ALLOWED_SENDERS` (`NotifyServer.java`, aktuell die IP von Home Assistant) dürfen Nachrichten schicken; alle anderen Geräte bekommen `403`. Weitere Home-Assistant-Instanzen lassen sich ohne neuen Build freigeben: eine IP pro Zeile in `/sdcard/Android/data/ch.lumen.tvlauncher/files/allowed_senders.txt` (z. B. per ADB `echo 192.168.1.18 > …`). Die IP von Home Assistant am besten im Router fest reservieren.
+## 🎮 Bedienung
 
-**Favoriten per ADB vorgeben:** eine `favorites.txt` (ein Paketname pro Zeile) im selben Ordner wird beim nächsten Start einmalig übernommen und danach in `favorites.applied` umbenannt.
+| Wo | Taste | Was passiert |
+|---|---|---|
+| Favoriten | **OK** | App öffnen |
+| Favoriten | **lange OK** / Menü | Verschieben · Entfernen · Umbenennen · App-Info · Deinstallieren |
+| Favoriten | **▲** | zu den Nachrichten |
+| Favoriten | **▼** | zu den Home-Assistant-Knöpfen, dann zu „Alle Apps“ |
+| „Alle Apps“-Kachel | **lange OK** | Hintergrund wählen · ausgeblendete Apps wieder zeigen |
+| App-Liste | **lange OK** | Zu Favoriten · Umbenennen · Ausblenden · App-Info · Deinstallieren |
+| Nachricht | **OK** / **lange OK** | Ausblenden / Alle löschen |
 
-**Auch über anderen Apps einblenden** (z. B. während Netflix): Der Launcher braucht dafür die Berechtigung „Über anderen Apps einblenden“. Auf den meisten TVs gibt es dafür kein Menü, daher einmalig per ADB:
+> **Tipp:** „Umbenennen“ funktioniert für jede Kachel, auch für „Einstellungen“ und „Alle Apps“.
+> „Original“ holt den App-Namen zurück.
+
+---
+
+## 🏡 Home Assistant
+
+### Nachrichten auf dem TV
+
+Nachrichten erscheinen oben links als Karte (höchstens 4, nach 6 Stunden automatisch weg).
+
+1. Die IP des TVs steht in „Alle Apps“ unter **Home Assistant**, dort gibt es auch „Test senden“.
+2. In Home Assistant: *Einstellungen → Geräte & Dienste → Integration hinzufügen →*
+   **Notifications for Android TV / Fire TV** und die IP eingeben.
+3. In Automationen die neue Aktion nutzen:
+
+```yaml
+action: notify.lumen_tv
+data:
+  title: Haustür
+  message: Es hat geklingelt
+  data:
+    image:
+      url: http://homeassistant.local:8123/api/camera_proxy/camera.haustuer
 ```
+
+Damit Nachrichten auch **über anderen Apps** erscheinen (z. B. während Netflix), einmalig:
+
+```bash
 adb shell appops set ch.lumen.tvlauncher SYSTEM_ALERT_WINDOW allow
 ```
-Danach erscheint jede neue Nachricht 8 Sekunden lang oben links, egal welche App läuft.
 
-Der Empfänger startet automatisch beim Hochfahren des TVs und läuft als stiller Hintergrunddienst – auch wenn der TV direkt ins Live-TV startet. Von Hand (per ADB) starten: `am broadcast -n ch.lumen.tvlauncher/.BootReceiver`
+<details>
+<summary>🔒 Sicherheit und technische Details</summary>
 
-## Knöpfe für Szenen und Skripte
-Über der Favoritenleiste erscheinen Textknöpfe für Home-Assistant-Szenen und -Skripte (Pfeil nach oben aus der Favoritenleiste, OK löst aus).
-- Welche Knöpfe erscheinen, bestimmt das Label **„Lumen TV“** in Home Assistant (Szenen und Skripte).
-- Home Assistant schickt die Liste über den Benachrichtigungs-Empfänger (Titel `lumen:buttons`) – Automation „Lumen TV: Knöpfe an TV senden“.
-- Ein Knopfdruck ruft einen geheimen, nur lokal erreichbaren Webhook in Home Assistant auf – Automation „Lumen TV: Knopf ausführen“. Es wird nur ausgeführt, was das Label trägt. Kein Token auf dem TV nötig.
+- Der Empfänger lauscht auf **Port 7676** und startet beim Hochfahren automatisch als stiller Hintergrunddienst,
+  auch wenn der TV direkt ins Live-TV startet.
+- Nur freigegebene Absender dürfen senden, alle anderen bekommen `403`. Freigegeben ist die IP von Home Assistant
+  (`ALLOWED_SENDERS` in `NotifyServer.java`), weitere stehen in `allowed_senders.txt` (siehe unten).
+  Die IP von Home Assistant am besten im Router fest reservieren.
+- Statt der Integration geht auch ein einfacher POST mit JSON: `{"title": "...", "message": "..."}`.
+- Empfänger von Hand starten: `adb shell am broadcast -n ch.lumen.tvlauncher/.BootReceiver`
 
-## Eigenes Hintergrundbild auf den TV bringen
-Bild z. B. mit „Send Files to TV“ oder per USB-Stick auf den Fernseher kopieren. Danach in „Hintergrund“ → „Bilder vom Gerät anzeigen“ (einmalig Zugriff erlauben) oder „Datei auswählen…“.
-Das Bild wird auf Bildschirmgröße zugeschnitten und im Launcher gespeichert. Das Original kannst du danach löschen.
+</details>
 
-## Warum er flüssig läuft
-- Alle Kacheln werden einmal im Hintergrund vorgerendert. Beim Scrollen werden nur fertige Bilder gezeichnet
-- Animationen laufen über die GPU (Scale, Alpha, Translation), kein Neu-Layout beim Fokuswechsel
-- Unschärfe ohne teure Filter: Bild wird winzig verkleinert und gefiltert hochskaliert
+### Knöpfe für Szenen und Skripte
 
-## APK bauen
+Unter der Favoritenleiste erscheinen Knöpfe für Szenen und Skripte aus Home Assistant.
 
-### Variante A: GitHub (ohne eigenen PC-Setup)
-1. Neues (gerne privates) Repository auf GitHub anlegen und den Inhalt dieses Ordners hochladen.
-2. Unter **Actions** startet „APK bauen“ automatisch (sonst „Run workflow“ klicken).
-3. Nach ca. 3 Minuten unten beim Lauf **LumenTV-APK** herunterladen und entpacken.
+- Welche Knöpfe es gibt, bestimmt das Label **„Lumen TV“** in Home Assistant.
+- Home Assistant schickt die Liste als Nachricht mit dem Titel `lumen:buttons`
+  (Automation „Lumen TV: Knöpfe an TV senden“).
+- Ein Knopfdruck ruft einen geheimen, nur im Heimnetz erreichbaren Webhook auf
+  (Automation „Lumen TV: Knopf ausführen“). Ausgeführt wird nur, was das Label trägt. Auf dem TV liegt kein Token.
 
-### Variante B: Android Studio
-Ordner öffnen → *Build → Build App Bundle(s)/APK(s) → Build APK(s)*.
+### Tasten der Fernbedienung belegen
 
-## Auf den TV bringen
-- Per ADB: `adb connect <TV-IP>` und `adb install app-release.apk`
-- Oder ohne PC: APK z. B. mit „Send Files to TV“ übertragen und mit einem Dateimanager installieren
+Lumen bringt einen Bedienungshilfen-Dienst mit, der Tasten abfängt. Einmal aktivieren:
 
-## Als Standard-Launcher setzen
-- **Klassisches Android TV / viele Boxen:** Home-Taste drücken → „Lumen TV“ wählen → „Immer“.
-- **Google TV (z. B. Chromecast, neuere Sony/TCL):** Google erlaubt dort keine Auswahl. Möglichkeiten:
-  - App „Button Mapper“: Home-Taste auf Lumen TV legen (ohne Systemeingriff).
-  - Oder per ADB den Google-Launcher deaktivieren (auf eigene Verantwortung):
-    `adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx`
-    Rückgängig: `adb shell pm enable com.google.android.apps.tv.launcherx`
-
-## Anpassen
-- Spaltenzahl der App-Liste: `COLS` in `Dims.java`
-- Zoomstärke: `FOCUS_SCALE` in `TileView.java`
-- Hintergrund-Vorlagen: `Wallpaper.java`
-- Entsättigung im dezenten Stil: `setSaturation` in `Images.java`
-
-
-## Assistant-Taste der Fernbedienung belegen
-
-Lumen bringt einen Bedienungshilfen-Dienst mit, der die Assistant-, Sprach- oder Suchtaste abfängt und
-damit eine Szene oder ein Skript in Home Assistant auslöst. Das Ziel steht als `"remote_key": "script.xyz"`
-in der Knopfliste, die Home Assistant schickt. Ohne `remote_key` bleibt die Taste unverändert.
-
-Aktivieren per ADB:
-
-```
-settings put secure enabled_accessibility_services ch.lumen.tvlauncher/.KeyService
-settings put secure accessibility_enabled 1
+```bash
+adb shell settings put secure enabled_accessibility_services ch.lumen.tvlauncher/.KeyService
+adb shell settings put secure accessibility_enabled 1
 ```
 
-Hersteller-Tasten mit eigenem Code lassen sich in `remote_keys.txt` (eine Zahl pro Zeile) im App-Ordner
-ergänzen; die zuletzt gedrückten Codes stehen in `keylog.txt`.
+- **Assistant-, Sprach- oder Suchtaste:** startet das Ziel aus `"remote_key": "script.xyz"` in der Knopfliste.
+- **Beliebige Tasten:** in `key_actions.txt` je Zeile `Tastencode=Ziel`. Das Ziel ist ein Paketname (App öffnen)
+  oder `scene.x` / `script.x`:
+  ```text
+  375=org.xbmc.kodi
+  779=com.plexapp.android
+  4140=script.playstation_starten
+  ```
+- Welche Codes deine Fernbedienung sendet, steht nach einem Tastendruck in `keylog.txt`.
 
-**Mehrere Tasten frei belegen:** `key_actions.txt` im App-Ordner, eine Zeile pro Taste im Format
-`Tastencode=Ziel`. Ziel ist ein Paketname (App öffnen, z. B. `1234=org.xbmc.kodi`) oder `scene.x` /
-`script.x` (Home Assistant über den Webhook der Knopfliste). Die Tastencodes stehen in `keylog.txt`.
+---
 
-**Kacheln ausblenden:** Langer Druck auf eine App in „Alle Apps“ → „Ausblenden“. Die App bleibt installiert.
-Zurückholen: lange auf „Alle Apps“ drücken → „Ausgeblendete wieder zeigen“. Per ADB lassen sich Paketnamen in
-`hidden.txt` (eine Zeile pro App) im App-Ordner vorgeben; die Datei wird einmalig übernommen.
+## 🗂️ Einstellungen per Datei (ADB)
+
+Alle Dateien liegen in `/sdcard/Android/data/ch.lumen.tvlauncher/files/`. So lässt sich ein TV auch
+aus der Ferne einrichten.
+
+| Datei | Inhalt | Wird … |
+|---|---|---|
+| `allowed_senders.txt` | IPs, die Nachrichten schicken dürfen (eine pro Zeile) | laufend gelesen |
+| `favorites.txt` | Paketnamen der Favoriten, in Reihenfolge | einmal übernommen → `favorites.applied` |
+| `hidden.txt` | Paketnamen, die in „Alle Apps“ verschwinden | einmal übernommen → `hidden.applied` |
+| `key_actions.txt` | `Tastencode=Ziel` pro Zeile | laufend gelesen |
+| `remote_keys.txt` | zusätzliche Tastencodes für die Assistant-Funktion | laufend gelesen |
+| `keylog.txt` | die zuletzt gedrückten Tastencodes | vom Launcher geschrieben |
+
+Beispiel:
+
+```bash
+adb shell "echo 192.168.1.18 >> /sdcard/Android/data/ch.lumen.tvlauncher/files/allowed_senders.txt"
+```
+
+---
+
+## 📺 Google TV
+
+Google TV lässt keinen anderen Startbildschirm auswählen. Zwei Wege:
+
+- **Ohne Systemeingriff:** Mit der App „Button Mapper“ die Home-Taste auf Lumen TV legen.
+- **Per ADB** den Google-Launcher abschalten (auf eigene Verantwortung):
+  ```bash
+  adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
+  adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
+  adb shell cmd package set-home-activity ch.lumen.tvlauncher/.MainActivity
+  ```
+  Rückgängig: `adb shell pm enable com.google.android.apps.tv.launcherx` (und `…setupwraith`).
+
+> ⚠️ Auf manchen Geräten richtet `setupwraith` das WLAN ein. Hängt der TV am WLAN, nach dem Abschalten
+> einmal neu starten und prüfen, ob die Verbindung steht.
+
+---
+
+## 🖼️ Eigenes Hintergrundbild
+
+Bild per USB-Stick oder „Send Files to TV“ auf den Fernseher kopieren, dann
+**lange OK auf „Alle Apps“ → Hintergrund → Bilder vom Gerät** (einmalig Zugriff erlauben).
+Das Bild wird auf Bildschirmgrösse zugeschnitten, abgedunkelt und im Launcher gespeichert. Das Original kann danach weg.
+
+---
+
+## 🛠️ Selbst bauen und anpassen
+
+<details>
+<summary>APK bauen</summary>
+
+- **GitHub:** Jeder Push auf `main` startet „APK bauen“ unter *Actions*. Nach rund 3 Minuten liegt die APK als
+  neues Release bereit (Tag `v<Version>-<Lauf>`).
+- **Android Studio:** Ordner öffnen → *Build → Build APK(s)*.
+
+</details>
+
+<details>
+<summary>Wo was im Code steht</summary>
+
+| Was | Wo |
+|---|---|
+| Spaltenzahl der App-Liste | `COLS` in `Dims.java` |
+| Zoom beim Fokus | `FOCUS_SCALE` in `TileView.java` |
+| Hintergrund-Vorlagen | `Wallpaper.java` |
+| Farben von Kacheln und Fokusrand | `UiKit.java` |
+| Entsättigung im Stil „Dezent“ | `setSaturation` in `Images.java` |
+| Nachrichten-Empfänger | `NotifyServer.java` |
+| Tasten abfangen | `KeyService.java` |
+
+</details>
+
+<details>
+<summary>Warum er flüssig läuft</summary>
+
+- Alle Kacheln werden einmal im Hintergrund vorgerendert. Beim Scrollen werden nur fertige Bilder gezeichnet.
+- Animationen laufen über die GPU (Grösse, Transparenz, Verschiebung), beim Fokuswechsel wird nichts neu angeordnet.
+- Unschärfe ohne teure Filter: Das Bild wird winzig verkleinert und weich wieder hochskaliert.
+
+</details>
