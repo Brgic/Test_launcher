@@ -66,6 +66,32 @@ def power():
     return "unknown"
 
 
+def phys_addr():
+    rc, out = run([], timeout=4)
+    m = re.search(r"Physical Address\s*:\s*([0-9a-f.]+)", out)
+    return m.group(1) if m and m.group(1) != "f.f.f.f" else ""
+
+
+def wake():
+    """TV wecken. Viele TVs (TCL) hören im tiefen Standby nicht auf direkte Befehle, wachen aber
+    auf, wenn sich ein Gerät als aktive Quelle meldet (Rundruf). Danach zeigt der TV den Eingang
+    des Pi; Home Assistant schaltet per ADB zurück auf den Startbildschirm."""
+    with LOCK:
+        reg = ensure_registered()
+        log = []
+        for i in range(3):
+            rc, out = run(["--to", "0", "--image-view-on"])
+            log.append(out[-300:])
+            if "Not Acknowledged" not in out and rc == 0:
+                break
+            time.sleep(1)
+        pa = phys_addr()
+        if pa:
+            rc, out = run(["--to", "15", "--active-source", "phys-addr=" + pa])
+            log.append(out[-300:])
+        LAST.update(cmd="on", time=int(time.time()), rc=rc, out=(reg[-300:] + "\n---\n" + "\n---\n".join(log)))
+
+
 def background(name, args):
     threading.Thread(target=do, args=(name, args), daemon=True).start()
 
@@ -93,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "forbidden"})
         try:
             if self.path == "/tv/on":
-                background("on", ["--to", "0", "--image-view-on"])
+                threading.Thread(target=wake, daemon=True).start()
                 return self._send(200, {"ok": True, "queued": "on"})
             if self.path == "/tv/standby":
                 background("standby", ["--to", "0", "--standby"])
